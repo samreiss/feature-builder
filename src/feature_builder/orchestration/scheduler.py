@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from threading import Event
+from typing import Protocol
 
-from feature_builder.persistence.repositories import FeatureRepository
+
+class FeatureSelector(Protocol):
+    def eligible(self, project_id: str) -> list[str]: ...
 
 
 class Scheduler:
-    def __init__(self, features: FeatureRepository) -> None:
+    def __init__(self, features: FeatureSelector) -> None:
         self.features = features
         self._paused = Event()
         self._stopped = Event()
@@ -35,4 +38,3 @@ class Scheduler:
             return None
         eligible = self.features.eligible(project_id)
         return eligible[0] if eligible else None
-

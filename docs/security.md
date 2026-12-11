@@ -3,7 +3,10 @@
 Feature Builder is not yet a safe autonomous executor. Its current safeguards
 include strict YAML models, shell-free argv process execution, process-group
 timeouts, repository allowlist validation, workspace-bound verification paths,
-artifact path checks, state transition checks, and common-token redaction.
+artifact directory/name checks, state transition checks, and common-token
+redaction. An artifact filename that is already a symlink can still escape the
+configured artifact root; this known defect must be fixed before storing
+untrusted artifacts.
 These controls are partial and must not be interpreted as a complete sandbox.
 
 Git worktrees do not isolate untrusted code. Future execution should use a
