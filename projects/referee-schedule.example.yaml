@@ -1,0 +1,71 @@
+# All paths, repository identifiers, and build targets below are examples.
+# Verify and edit them before use; no assumed repository or target is real.
+id: referee-schedule
+name: Referee Schedule migration example
+repository: ${HOME}/src/EDIT_TARGET_REPOSITORY
+legacy_repository: ${HOME}/src/EDIT_LEGACY_READ_ONLY_REPOSITORY
+reference_application_url: https://EDIT_REFERENCE_URL.invalid
+base_branch: main
+github:
+  repository: YOUR_ORG/YOUR_REPOSITORY
+workspace_root: ${HOME}/.feature-builder/workspaces
+database_path: ${HOME}/.feature-builder/referee-schedule.sqlite3
+allowed_repositories:
+  - ${HOME}/src/EDIT_TARGET_REPOSITORY
+codex:
+  executable: codex
+  sandbox: workspace-write
+  timeout_seconds: 7200
+verification:
+  commands:
+    - name: spring-java-compilation
+      command: ["./mvnw", "-B", "-DskipTests", "compile"]
+      working_directory: backend
+      required: true
+    - name: mongodb-integration-tests
+      command: ["./mvnw", "-B", "-Pmongodb-integration", "verify"]
+      working_directory: backend
+      required: true
+      timeout_seconds: 3600
+    - name: postgresql-integration-tests
+      command: ["./mvnw", "-B", "-Ppostgresql-integration", "verify"]
+      working_directory: backend
+      required: true
+      timeout_seconds: 3600
+    - name: react-frontend-tests
+      command: ["npm", "test", "--", "--run"]
+      working_directory: frontend
+      required: true
+    - name: typescript-validation
+      command: ["npm", "run", "typecheck"]
+      working_directory: frontend
+      required: true
+    - name: playwright-browser-tests
+      command: ["npm", "run", "test:e2e"]
+      working_directory: frontend
+      required: false
+      timeout_seconds: 3600
+    - name: ios-simulator-testing-optional
+      command: ["xcodebuild", "test", "-scheme", "EDIT_SCHEME"]
+      working_directory: mobile/ios
+      required: false
+      timeout_seconds: 7200
+    - name: android-emulator-testing-optional
+      command: ["./gradlew", "connectedCheck"]
+      working_directory: mobile/android
+      required: false
+      timeout_seconds: 7200
+retries:
+  implementation_attempts: 5
+  review_attempts: 3
+resources:
+  max_concurrent_features: 1
+  minimum_free_disk_mb: 8192
+  exclusive_groups:
+    - java-build
+    - integration-environments
+schedule:
+  enabled: false
+artifacts:
+  root: ${HOME}/.feature-builder/referee-schedule-artifacts
+  retention_days: 45

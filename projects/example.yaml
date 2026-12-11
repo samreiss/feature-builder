@@ -1,0 +1,30 @@
+id: example
+name: Example Feature Builder project
+repository: ${HOME}/src/example-target
+github:
+  repository: YOUR_ORG/YOUR_REPOSITORY
+workspace_root: ${HOME}/.feature-builder/workspaces
+database_path: ${HOME}/.feature-builder/runtime.sqlite3
+allowed_repositories:
+  - ${HOME}/src/example-target
+codex:
+  executable: codex
+  sandbox: workspace-write
+  timeout_seconds: 3600
+verification:
+  commands:
+    - name: unit-tests
+      command: ["python", "-m", "pytest"]
+      working_directory: .
+      timeout_seconds: 900
+      required: true
+retries:
+  implementation_attempts: 5
+  review_attempts: 3
+resources:
+  max_concurrent_features: 1
+schedule:
+  enabled: false
+artifacts:
+  root: ${HOME}/.feature-builder/artifacts
+  retention_days: 30
